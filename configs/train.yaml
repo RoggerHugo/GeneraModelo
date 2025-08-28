@@ -1,0 +1,41 @@
+# data-pipeline/configs/train.yaml
+data:
+  source_csv: "../data/CASOS DE RIESGO.csv"   # ajusta ruta
+  target_col: "target"                        # ajusta a tu variable objetivo
+
+split:
+  test_size: 0.2
+  random_state: 42
+  stratify: true
+
+models:
+  RandomForest:
+    problem_type: "binary"
+    n_estimators: 400
+    max_depth: 12            # <-- no lo acepta tu wrapper, pero se aplicará al estimador interno
+
+  XGBoost:
+    problem_type: "binary"
+    n_estimators: 500        # <-- estimador interno
+    max_depth: 6             # <-- estimador interno
+    learning_rate: 0.05
+    subsample: 0.9
+    colsample_bytree: 0.9
+    random_state: 42
+
+  SVM:
+    problem_type: "binary"
+    kernel: "rbf"
+    C: 1.0
+    gamma: "scale"
+    probability: true
+    class_weight: "balanced" # si hay desbalance
+    # hiperparámetros extra del estimador interno también funcionarán
+
+selection:
+  metric: "auc"           # métrica principal para elegir modelo (auc|f1|pr_auc|brier_inv)
+  min_delta: 0.0          # mejora mínima vs prod para promover
+
+publish:
+  version: "auto"        
+  out_dir: "../../CRAI/models"
